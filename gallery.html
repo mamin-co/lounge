@@ -181,6 +181,28 @@ html:not(.mm-in) body{overflow:hidden}
 .mm-lock-err{color:#c0392b;font-size:.85rem;font-weight:600;min-height:1.2em;margin-top:.7rem}
 .mm-lock-back{display:inline-block;margin-top:1rem;font-size:.82rem;color:#7c5cbf}
 </style>
+<style>
+/* ---- Mobile hamburger menu ---- */
+.nav-toggle{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:42px;height:42px;
+  cursor:pointer;padding:0;align-items:center;justify-content:center;flex-direction:column;gap:5px;flex-shrink:0}
+.nav-toggle span{display:block;width:20px;height:2px;background:var(--dark);border-radius:2px;transition:transform .2s,opacity .2s}
+.nav-toggle.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-toggle.open span:nth-child(2){opacity:0}
+.nav-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:760px){
+  header{padding:.8rem 1rem;flex-wrap:wrap;gap:.6rem}
+  .header-brand{min-width:0;flex:1}
+  .header-brand img{width:40px;height:40px}
+  .brand-text .site-name{font-size:1.1rem}
+  .brand-text .site-sub{font-size:.65rem;line-height:1.35}
+  .nav-toggle{display:flex}
+  .header-nav{display:none;width:100%;flex-direction:column;align-items:stretch;gap:.25rem;
+    padding-top:.6rem;border-top:1px solid var(--border)}
+  .header-nav.open{display:flex}
+  .header-nav a{padding:.75rem 1rem;font-size:1rem}
+  .page{padding:1.8rem 1.1rem 4rem}
+}
+</style>
 </head>
 <body>
 <div id="mm-lock">
@@ -217,6 +239,7 @@ document.getElementById('mm-lock-input').addEventListener('keydown',function(e){
       <div class="site-sub">Est. right here in the living room &middot; <a href="https://mamin-co.github.io/" style="color:var(--accent);text-decoration:none;font-weight:600">A Mamin company</a></div>
     </div>
   </div>
+  <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
   <nav class="header-nav" id="main-nav">
     <a href="index.html" id="nav-home">Home</a>
     <a href="about.html" id="nav-about">About</a>
@@ -341,6 +364,15 @@ const li = !!currentUser;
 const locked = document.getElementById('gallery-locked');
 if (locked) locked.style.display = li ? 'none' : 'block';
 
+</script>
+<script>
+(function(){
+  var t=document.getElementById('nav-toggle'), n=document.getElementById('main-nav');
+  if(!t||!n) return;
+  t.addEventListener('click',function(){
+    var o=n.classList.toggle('open'); t.classList.toggle('open',o); t.setAttribute('aria-expanded',o?'true':'false');
+  });
+})();
 </script>
 </body>
 </html>
