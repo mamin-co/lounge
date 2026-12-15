@@ -159,28 +159,7 @@ footer strong{color:var(--accent)}
 .confetti-piece{position:absolute;width:8px;height:8px;opacity:0;animation:confetti-fall 3s ease-in forwards}
 @keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
 </style>
-<script>
-try{ if(sessionStorage.getItem('mmLoungeIn')==='yes') document.documentElement.classList.add('mm-in'); }catch(e){}
-</script>
-<style>
-#mm-lock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:linear-gradient(135deg,#f5eef8,#faf8f5 50%,#f0eaff)}
-html.mm-in #mm-lock{display:none}
-html:not(.mm-in) body{overflow:hidden}
-.mm-lock-box{background:#fff;border:1px solid #e8e4de;border-radius:16px;padding:2rem 1.8rem;max-width:340px;width:100%;
-  text-align:center;box-shadow:0 12px 30px rgba(124,92,191,.15);font-family:'DM Sans',sans-serif}
-.mm-lock-box h2{font-family:'Playfair Display',Georgia,serif;font-size:1.5rem;color:#1c1c1e;margin:.2rem 0 .3rem}
-.mm-lock-box p{font-size:.88rem;color:#8a8a8a;margin-bottom:1.1rem}
-.mm-lock-box .mm-ico{font-size:2rem}
-.mm-lock-box input{width:100%;padding:.7rem .9rem;border:1px solid #e8e4de;border-radius:8px;background:#faf8f5;
-  font-family:inherit;font-size:1rem;text-align:center;outline:none;margin-bottom:.8rem}
-.mm-lock-box input:focus{border-color:#7c5cbf}
-.mm-lock-box button{width:100%;padding:.7rem;border:none;border-radius:8px;background:#7c5cbf;color:#fff;
-  font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
-.mm-lock-box button:hover{opacity:.9}
-.mm-lock-err{color:#c0392b;font-size:.85rem;font-weight:600;min-height:1.2em;margin-top:.7rem}
-.mm-lock-back{display:inline-block;margin-top:1rem;font-size:.82rem;color:#7c5cbf}
-</style>
+<script src="/mamin-auth.js"></script>
 <style>
 /* ---- Mobile hamburger menu ---- */
 .nav-toggle{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:42px;height:42px;
@@ -206,30 +185,6 @@ html:not(.mm-in) body{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="mm-lock">
-  <div class="mm-lock-box">
-    <div class="mm-ico">&#128274;</div>
-    <h2>M&amp;M's Lounge</h2>
-    <p>Enter the password to enter the site.</p>
-    <input type="password" id="mm-lock-input" placeholder="Password" autocomplete="off">
-    <button type="button" onclick="mmUnlock()">Enter</button>
-    <div class="mm-lock-err" id="mm-lock-err"></div>
-    <a class="mm-lock-back" href="https://mamin-co.github.io/">&larr; Back to Mamin</a>
-  </div>
-</div>
-<script>
-function mmUnlock(){
-  var i=document.getElementById('mm-lock-input');
-  if(i.value==='greenhub'){
-    try{ sessionStorage.setItem('mmLoungeIn','yes'); }catch(e){}
-    document.documentElement.classList.add('mm-in');
-  } else {
-    document.getElementById('mm-lock-err').textContent='Wrong password, try again!';
-    i.value=''; i.focus();
-  }
-}
-document.getElementById('mm-lock-input').addEventListener('keydown',function(e){ if(e.key==='Enter') mmUnlock(); });
-</script>
 
 <div class="confetti-container" id="confetti-container"></div>
 <header>
@@ -326,16 +281,12 @@ document.getElementById('mm-lock-input').addEventListener('keydown',function(e){
   <p style="margin-top:.3rem;font-size:.75rem">&copy; M&amp;M's Lounge &mdash; Please do not copy.</p>
   <p style="margin-top:.3rem;font-size:.75rem">Part of <a href="https://mamin-co.github.io/" style="color:var(--accent)">Mamin</a> &middot; Sister site: <a href="https://mamin-co.github.io/air/" style="color:var(--accent)">M&amp;M Air</a></p>
 </footer>
-<script src="accounts.js"></script>
 <script>
 // Restore session
 let currentUser = null;
 let currentRole = null;
-try {
-  const s = sessionStorage.getItem('mmlounge_user');
-  const r = sessionStorage.getItem('mmlounge_role');
-  if (s) { currentUser = s; currentRole = r; }
-} catch(e) {}
+const _mamin = MaminAuth.user();
+if (_mamin) { currentUser = _mamin.name; currentRole = _mamin.role; }
 
 function updateUI() {
   const li = !!currentUser;
@@ -359,7 +310,7 @@ function updateUI() {
 function logout() {
   currentUser = null;
   currentRole = null;
-  try { sessionStorage.removeItem('mmlounge_user'); sessionStorage.removeItem('mmlounge_role'); } catch(e) {}
+  MaminAuth.logout();
   window.location.href = 'index.html';
 }
 
@@ -386,6 +337,7 @@ function launchConfetti() {
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 updateUI();
+(function(){ var l=document.getElementById('nav-login'); if(l && currentUser) l.textContent='\u{1F464} ' + MaminAuth.firstName(); })();
 </script>
 <script>
 // Highlight active nav link
