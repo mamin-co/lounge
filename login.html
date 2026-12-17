@@ -357,7 +357,7 @@ function doLogin() {
     if (account.role === 'owner') launchConfetti();
     setTimeout(() => { window.location.href = 'index.html'; }, 1400);
   } else {
-    errorEl.textContent = 'Incorrect name or password. Please try again.';
+    errorEl.textContent = MaminAuth.lastError === 'paused' ? 'Sign-ins are paused right now. Try again later!' : 'Incorrect name or password. Please try again.';
     errorEl.classList.add('show');
     document.getElementById('login-password').value = '';
   }
