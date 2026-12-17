@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Slides — M&amp;M Lounge</title>
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#7c5cbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="/mamin-auth.js"></script>
+<script src="/air/flights.js"></script>
+<script src="/air/qrcode.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --cream:#faf8f5; --dark:#1c1c1e; --mid:#4a4a4a; --light:#8a8a8a; --accent:#7c5cbf; --tan:#c4a882; --border:#e8e4de; --pink-soft:#f5eef8; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; overflow:hidden; background:var(--cream); color:var(--dark); font-family:'DM Sans',sans-serif; }
+  body.idle{ cursor:none; }
+
+  /* Everything is sized from the screen, so it fills any projector */
+  .slide{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:6vh 7vw; text-align:center; opacity:0; transform:scale(1.02); transition:opacity .9s ease, transform .9s ease; pointer-events:none; }
+  .slide.on{ opacity:1; transform:none; pointer-events:auto; }
+  .eyebrow{ font-size:2.1vh; letter-spacing:.5vh; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:2.2vh; }
+  h1{ font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:9.5vh; line-height:1.05; }
+  h2{ font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:7.5vh; line-height:1.1; margin-bottom:4vh; }
+  .sub{ font-size:3.2vh; color:var(--mid); margin-top:2.4vh; font-weight:300; }
+
+  /* corner brand + clock */
+  .corner{ position:fixed; top:3.2vh; left:3.2vw; display:flex; align-items:center; gap:1.4vh; font-family:'Playfair Display',serif; font-size:2.6vh; font-weight:700; z-index:5; }
+  .corner img{ width:5.4vh; height:5.4vh; border-radius:50%; mix-blend-mode:multiply; }
+  .clock{ position:fixed; top:3.2vh; right:3.2vw; font-size:3vh; font-weight:500; color:var(--mid); z-index:5; font-variant-numeric:tabular-nums; }
+
+  /* welcome */
+  .welcome-logo{ width:30vh; height:30vh; border-radius:50%; mix-blend-mode:multiply; margin-bottom:3vh; }
+  .big-time{ font-family:'Playfair Display',serif; font-size:6vh; color:var(--accent); margin-top:3vh; font-variant-numeric:tabular-nums; }
+
+  /* rules */
+  .rules{ list-style:none; counter-reset:r; text-align:left; display:grid; grid-template-columns:1fr 1fr; gap:2.6vh 4vw; max-width:80vw; }
+  .rules li{ counter-increment:r; font-size:3.4vh; line-height:1.3; display:flex; gap:1.6vw; align-items:flex-start; background:white;
+    border:1px solid var(--border); border-radius:2vh; padding:2.4vh 2vw; }
+  .rules li::before{ content:counter(r); flex-shrink:0; width:5vh; height:5vh; border-radius:50%; background:var(--accent); color:white;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:2.6vh; }
+
+  /* snacks */
+  .snack-emoji{ font-size:16vh; line-height:1; margin-bottom:2vh; }
+  .note{ margin-top:4vh; font-size:2.6vh; color:var(--mid); background:var(--pink-soft); border-radius:1.6vh; padding:1.8vh 3vw; }
+
+  /* members */
+  .people{ display:flex; gap:2.4vw; justify-content:center; flex-wrap:wrap; }
+  .person{ background:white; border:1px solid var(--border); border-radius:2.4vh; padding:4vh 2vw; width:18vw; min-width:150px; }
+  .person .face{ font-size:9vh; line-height:1; }
+  .person .name{ font-family:'Playfair Display',serif; font-weight:700; font-size:4.2vh; margin-top:1.6vh; }
+  .badge{ display:inline-block; margin-top:1.4vh; font-size:1.9vh; letter-spacing:.3vh; text-transform:uppercase; font-weight:700; color:white; padding:.7vh 1.4vh; border-radius:3vh; }
+  .badge.owner{ background:var(--accent); } .badge.member{ background:var(--tan); }
+
+  /* announcement */
+  #s-ann{ background:linear-gradient(135deg,#1E5AA8,#7c5cbf 55%,#FF5FA2); color:white; }
+  #s-ann .eyebrow{ color:rgba(255,255,255,.85); }
+  body.on-dark .corner, body.on-dark .clock{ color:white; }
+  body.on-dark .corner img{ mix-blend-mode:normal; }
+  body.on-dark .dots span{ background:rgba(255,255,255,.35); } body.on-dark .dots span.on{ background:white; }
+  body.on-dark .progress{ background:white; }
+  #s-ann h1{ font-size:8.5vh; max-width:85vw; }
+
+  /* flights */
+  .board{ background:#101826; color:#ffd23f; border-radius:2vh; padding:3vh 2.6vw; width:min(86vw,150vh); font-family:'Courier New',monospace; text-align:left; }
+  .board table{ width:100%; border-collapse:collapse; font-size:3.3vh; }
+  .board th{ color:#8fa3bf; font-size:2vh; letter-spacing:.3vh; font-weight:700; padding-bottom:1.6vh; text-align:left; }
+  .board td{ padding:1.3vh 0; border-top:1px solid #23314a; font-weight:700; }
+  .board .st-on{ color:#4ade80; } .board .st-gone{ color:#8fa3bf; } .board .st-board{ color:#fbbf24; animation:blink 1.2s steps(2) infinite; }
+  @keyframes blink{ 50%{ opacity:.35; } }
+  .HM{ color:#5cc8ff; } .TX{ color:#4fd1c5; }
+
+  /* join */
+  .join{ display:flex; align-items:center; gap:6vw; text-align:left; }
+  .join .qr{ width:36vh; height:36vh; background:white; border-radius:2vh; padding:2vh; border:1px solid var(--border); }
+  .join .qr svg{ width:100%; height:100%; display:block; }
+  .join .url{ font-size:3vh; color:var(--accent); font-weight:700; margin-top:2vh; }
+
+  /* progress + controls */
+  .progress{ position:fixed; left:0; bottom:0; height:.7vh; background:var(--accent); width:0; z-index:5; }
+  .dots{ position:fixed; bottom:2.6vh; left:50%; transform:translateX(-50%); display:flex; gap:1vh; z-index:5; }
+  .dots span{ width:1.2vh; height:1.2vh; border-radius:50%; background:var(--border); transition:background .3s; }
+  .dots span.on{ background:var(--accent); }
+  .controls{ position:fixed; bottom:2.4vh; right:2vw; display:flex; gap:10px; z-index:6; transition:opacity .4s; }
+  body.idle .controls{ opacity:0; pointer-events:none; }
+  .controls button{ background:white; border:1px solid var(--border); color:var(--dark); font-family:inherit; font-weight:700; font-size:14px;
+    padding:10px 14px; border-radius:10px; cursor:pointer; }
+  .controls button:hover{ border-color:var(--accent); color:var(--accent); }
+  .hint{ position:fixed; bottom:2.4vh; left:2vw; font-size:13px; color:var(--light); z-index:6; transition:opacity .4s; }
+  body.idle .hint{ opacity:0; }
+  @media (max-aspect-ratio:1/1){ .rules{ grid-template-columns:1fr; } .join{ flex-direction:column; text-align:center; } }
+</style>
+</head>
+<body>
+
+<div class="corner"><img src="../icon-192.png" alt=""><span>M&amp;M Lounge</span></div>
+<div class="clock" id="clock"></div>
+
+<!-- 1. Welcome -->
+<section class="slide" id="s-welcome">
+  <img class="welcome-logo" src="../icon-512.png" alt="M&amp;M Lounge">
+  <div class="eyebrow">A Mamin company</div>
+  <h1>Welcome to M&amp;M Lounge</h1>
+  <div class="sub">The coolest hangout spot in the living room.</div>
+  <div class="big-time" id="bigTime"></div>
+</section>
+
+<!-- 2. Announcement (only when one is set in Mamin Admin) -->
+<section class="slide" id="s-ann">
+  <div class="eyebrow">Announcement</div>
+  <h1 id="annText"></h1>
+</section>
+
+<!-- 3. Rules -->
+<section class="slide" id="s-rules">
+  <div class="eyebrow">Please read</div>
+  <h2>The Official Rules</h2>
+  <ol class="rules">
+    <li>Be nice or leave.</li>
+    <li>No being mean about our website &mdash; we tried our best.</li>
+    <li>Members-only stuff is for members only.</li>
+    <li>You have to say hi when you visit. It&rsquo;s polite.</li>
+    <li>No touching Mac&rsquo;s Legos without asking.</li>
+    <li>Have fun or else.</li>
+  </ol>
+</section>
+
+<!-- 4. Snacks -->
+<section class="slide" id="s-snacks">
+  <div class="snack-emoji">&#127871;</div>
+  <h2 style="margin-bottom:0">Want a snack?</h2>
+  <div class="sub">Just ask Mac or Minnie what&rsquo;s available &mdash; we&rsquo;ll figure it out.</div>
+  <div class="note">Please tell us about allergies. We use the same bowls for everything.</div>
+</section>
+
+<!-- 5. Members -->
+<section class="slide" id="s-members">
+  <div class="eyebrow">The people</div>
+  <h2>Meet the Lounge</h2>
+  <div class="people">
+    <div class="person"><div class="face">&#128103;</div><div class="name">Minnie</div><span class="badge owner">Founder</span></div>
+    <div class="person"><div class="face">&#128102;</div><div class="name">Mac</div><span class="badge owner">Founder</span></div>
+    <div class="person"><div class="face">&#11088;</div><div class="name">Jorie</div><span class="badge member">Lifetime member</span></div>
+    <div class="person"><div class="face">&#11088;</div><div class="name">Nicholas</div><span class="badge member">Lifetime member</span></div>
+  </div>
+</section>
+
+<!-- 6. Flights from M&M Air -->
+<section class="slide" id="s-flights">
+  <div class="eyebrow">From our friends at M&amp;M Air</div>
+  <h2>Departures from MIMA</h2>
+  <div class="board"><table><thead><tr><th>FLIGHT</th><th>TO</th><th>DEPARTS</th><th>GATE</th><th>STATUS</th></tr></thead><tbody id="boardRows"></tbody></table></div>
+</section>
+
+<!-- 7. Join -->
+<section class="slide" id="s-join">
+  <div class="join">
+    <div class="qr" id="joinQR"></div>
+    <div>
+      <div class="eyebrow">Scan with your phone</div>
+      <h2 style="margin-bottom:0">Visit the Lounge</h2>
+      <div class="sub">Sign the guestbook, see the snack menu, and more.</div>
+      <div class="url">mamin-co.github.io/lounge</div>
+    </div>
+  </div>
+</section>
+
+<div class="progress" id="progress"></div>
+<div class="dots" id="dots"></div>
+<div class="hint">&larr; &rarr; change slide &middot; Space pause &middot; F full screen</div>
+<div class="controls">
+  <button type="button" id="bPrev">&larr;</button>
+  <button type="button" id="bPause">Pause</button>
+  <button type="button" id="bNext">&rarr;</button>
+  <button type="button" id="bFull">&#x26F6; Full screen</button>
+</div>
+
+<script>
+  var SECONDS = 12;   // how long each slide stays up
+  var st = (window.MaminSettings ? MaminSettings.get() : {});
+
+  // Announcement slide only when there is one
+  if (st.announcement){ document.getElementById('annText').textContent = st.announcement; }
+  else { var a = document.getElementById('s-ann'); a.parentNode.removeChild(a); }
+
+  // Flight board from M&M Air's flight list, with live statuses
+  function boardRows(){
+    if (!window.FLIGHTS) { var f = document.getElementById('s-flights'); if (f) f.remove(); return; }
+    var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+    var last = Math.max.apply(null, FLIGHTS.map(function(f){ var p = f.depart.split(':'); return (+p[0]) * 60 + (+p[1]); }));
+    var tomorrow = mins > last;   // after the last flight, show tomorrow's schedule
+    var rows = FLIGHTS.slice().sort(function(a,b){ return a.depart < b.depart ? -1 : 1; }).map(function(f){
+      var p = f.depart.split(':'), dep = (+p[0]) * 60 + (+p[1]), status, cls;
+      if (st.passesPaused || st.airClosed){ status = 'CANCELLED'; cls = 'st-gone'; }
+      else if (tomorrow){ status = 'TOMORROW'; cls = 'st-on'; }
+      else if (mins > dep){ status = 'DEPARTED'; cls = 'st-gone'; }
+      else if (mins >= dep - 30){ status = 'BOARDING'; cls = 'st-board'; }
+      else { status = 'ON TIME'; cls = 'st-on'; }
+      return '<tr><td class="' + f.airline + '">' + f.no + '</td><td>' + f.to.toUpperCase() + '</td><td>' + MMAir.time12(f.depart)
+        + '</td><td>' + f.gate + '</td><td class="' + cls + '">' + status + '</td></tr>';
+    });
+    document.getElementById('boardRows').innerHTML = rows.join('');
+  }
+  boardRows();
+
+  // QR code to the Lounge
+  try { MMAir.drawQR(document.getElementById('joinQR'), 'https://mamin-co.github.io/lounge/', 6); }
+  catch(e){ var j = document.getElementById('s-join'); if (j) j.remove(); }
+
+  // Clock
+  function tick(){
+    var t = new Date().toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+    document.getElementById('clock').textContent = t;
+    document.getElementById('bigTime').textContent = t;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Slideshow
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, paused = false, started = Date.now(), dots = document.getElementById('dots');
+  slides.forEach(function(){ dots.appendChild(document.createElement('span')); });
+  function show(n){
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    Array.prototype.forEach.call(dots.children, function(d, k){ d.classList.toggle('on', k === i); });
+    if (slides[i].id === 's-flights') boardRows();
+    document.body.classList.toggle('on-dark', slides[i].id === 's-ann');
+    started = Date.now();
+  }
+  function frame(){
+    var p = paused ? null : Math.min(1, (Date.now() - started) / (SECONDS * 1000));
+    if (p !== null){ document.getElementById('progress').style.width = (p * 100) + '%'; if (p >= 1) show(i + 1); }
+    requestAnimationFrame(frame);
+  }
+  function togglePause(){
+    paused = !paused;
+    if (!paused) started = Date.now() - parseFloat(document.getElementById('progress').style.width || 0) / 100 * SECONDS * 1000;
+    document.getElementById('bPause').textContent = paused ? 'Play' : 'Pause';
+  }
+  function fullscreen(){
+    var d = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement){
+      (d.requestFullscreen || d.webkitRequestFullscreen || function(){}).call(d);
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+    }
+  }
+  document.getElementById('bPrev').onclick = function(){ show(i - 1); };
+  document.getElementById('bNext').onclick = function(){ show(i + 1); };
+  document.getElementById('bPause').onclick = togglePause;
+  document.getElementById('bFull').onclick = fullscreen;
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(i + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+    else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    else if (e.key === 'f' || e.key === 'F') fullscreen();
+  });
+
+  // Hide the mouse and buttons when nobody is touching anything
+  var idleTimer;
+  function wake(){ document.body.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(function(){ document.body.classList.add('idle'); }, 3000); }
+  ['mousemove','mousedown','touchstart','keydown'].forEach(function(ev){ document.addEventListener(ev, wake, { passive:true }); });
+  wake();
+
+  // Keep the screen awake while the slides run
+  function stayAwake(){ try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); } catch(e){} }
+  stayAwake(); document.addEventListener('visibilitychange', function(){ if (!document.hidden) stayAwake(); });
+
+  // Pick up changes from Mamin Admin (new announcement, etc.) every 2 minutes
+  setInterval(function(){ if (window.MaminSettings) MaminSettings.refresh(); }, 120000);
+
+  show(0); frame();
+</script>
+</body>
+</html>
