@@ -66,6 +66,24 @@
   body.on-dark .progress{ background:white; }
   #s-ann h1{ font-size:8.5vh; max-width:85vw; }
 
+  /* christmas countdown */
+  #s-xmas{ background:radial-gradient(ellipse at top,#1f5c3a 0%,#0f3a24 60%,#0a2a1a 100%); color:white; overflow:hidden; }
+  #s-xmas .eyebrow{ color:#f2c75c; }
+  .xm-big{ font-family:'Playfair Display',serif; font-weight:700; font-size:30vh; line-height:.9; color:#fff;
+    text-shadow:0 .6vh 3vh rgba(0,0,0,.35); font-variant-numeric:tabular-nums; }
+  .xm-label{ font-family:'Playfair Display',serif; font-size:5.5vh; margin-top:1.5vh; }
+  .xm-label b{ color:#f2c75c; }
+  .xm-exact{ margin-top:4.5vh; font-size:1.8vh; letter-spacing:.3vh; text-transform:uppercase; opacity:.6; }
+  .xm-tiles{ display:flex; gap:2vw; margin-top:1.6vh; }
+  .xm-big.tree{ font-size:20vh; line-height:1.1; margin-top:1vh; }
+  .xm-tile{ background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:2vh; padding:2vh 0; width:14vh; }
+  .xm-tile .n{ font-size:6.4vh; font-weight:700; font-variant-numeric:tabular-nums; line-height:1; }
+  .xm-tile .u{ font-size:1.8vh; letter-spacing:.3vh; text-transform:uppercase; opacity:.75; margin-top:1vh; }
+  .xm-date{ margin-top:4vh; font-size:2.6vh; opacity:.8; }
+  .snow{ position:absolute; top:-5vh; color:white; opacity:.8; pointer-events:none; animation:fall linear infinite; }
+  @keyframes fall{ to{ transform:translateY(115vh) rotate(360deg); } }
+  #s-xmas > *:not(.snow){ position:relative; z-index:1; }
+
   /* flights */
   .board{ background:#101826; color:#ffd23f; border-radius:2vh; padding:3vh 2.6vw; width:min(86vw,150vh); font-family:'Courier New',monospace; text-align:left; }
   .board table{ width:100%; border-collapse:collapse; font-size:3.3vh; }
@@ -111,6 +129,21 @@
   <h1>Welcome to M&amp;M Lounge</h1>
   <div class="sub">The coolest hangout spot in the living room.</div>
   <div class="big-time" id="bigTime"></div>
+</section>
+
+<!-- Christmas countdown (only shows in the 14 days before Christmas, by this computer's clock) -->
+<section class="slide" id="s-xmas">
+  <div class="eyebrow" id="xmEyebrow">Countdown</div>
+  <div class="xm-big" id="xmDays"></div>
+  <div class="xm-label" id="xmLabel"></div>
+  <div class="xm-exact" id="xmExact">Exact time left</div>
+  <div class="xm-tiles" id="xmTiles">
+    <div class="xm-tile"><div class="n" id="xmD">0</div><div class="u">Days</div></div>
+    <div class="xm-tile"><div class="n" id="xmH">00</div><div class="u">Hours</div></div>
+    <div class="xm-tile"><div class="n" id="xmM">00</div><div class="u">Minutes</div></div>
+    <div class="xm-tile"><div class="n" id="xmS">00</div><div class="u">Seconds</div></div>
+  </div>
+  <div class="xm-date" id="xmDate"></div>
 </section>
 
 <!-- 2. Announcement (only when one is set in Mamin Admin) -->
@@ -191,6 +224,51 @@
   if (st.announcement){ document.getElementById('annText').textContent = st.announcement; }
   else { var a = document.getElementById('s-ann'); a.parentNode.removeChild(a); }
 
+  // Christmas countdown: shown from 14 days before Christmas through Christmas Day
+  (function(){
+    var sec = document.getElementById('s-xmas'), now = new Date();
+    var xmas = new Date(now.getFullYear(), 11, 25);              // Dec 25, midnight, this computer's time
+    var isXmasDay = now.getMonth() === 11 && now.getDate() === 25;
+    var msLeft = xmas - now;
+    if (!isXmasDay && !(msLeft > 0 && msLeft <= 14 * 864e5)) { sec.parentNode.removeChild(sec); return; }
+
+    // gentle snow
+    for (var k = 0; k < 40; k++){
+      var f = document.createElement('span'); f.className = 'snow'; f.textContent = '\u2744';
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.fontSize = (1.2 + Math.random() * 2.4) + 'vh';
+      f.style.animationDuration = (8 + Math.random() * 10) + 's';
+      f.style.animationDelay = (-Math.random() * 18) + 's';
+      f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      sec.appendChild(f);
+    }
+    document.getElementById('xmDate').textContent = xmas.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function update(){
+      var n = new Date();
+      if (n.getMonth() === 11 && n.getDate() === 25){
+        document.getElementById('xmEyebrow').textContent = 'Today is the day';
+        document.getElementById('xmDays').innerHTML = '&#127876;';
+        document.getElementById('xmDays').className = 'xm-big tree';
+        document.getElementById('xmExact').style.display = 'none';
+        document.getElementById('xmLabel').innerHTML = '<b>Merry Christmas!</b>';
+        document.getElementById('xmTiles').style.display = 'none';
+        return;
+      }
+      var left = Math.max(0, xmas - n), t = Math.floor(left / 1000);
+      var d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60;
+      var days = Math.ceil(left / 864e5);   // "sleeps" style: tomorrow = 1 day
+      document.getElementById('xmDays').textContent = days;
+      document.getElementById('xmLabel').innerHTML = (days === 1 ? 'day' : 'days') + ' until <b>Christmas</b>';
+      document.getElementById('xmD').textContent = d;
+      document.getElementById('xmH').textContent = pad(h);
+      document.getElementById('xmM').textContent = pad(m);
+      document.getElementById('xmS').textContent = pad(s2);
+    }
+    update(); setInterval(update, 1000);
+  })();
+
   // Flight board from M&M Air's flight list, with live statuses
   function boardRows(){
     if (!window.FLIGHTS) { var f = document.getElementById('s-flights'); if (f) f.remove(); return; }
@@ -232,7 +310,7 @@
     slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
     Array.prototype.forEach.call(dots.children, function(d, k){ d.classList.toggle('on', k === i); });
     if (slides[i].id === 's-flights') boardRows();
-    document.body.classList.toggle('on-dark', slides[i].id === 's-ann');
+    document.body.classList.toggle('on-dark', slides[i].id === 's-ann' || slides[i].id === 's-xmas');
     started = Date.now();
   }
   function frame(){
@@ -283,6 +361,9 @@
 
   // Pick up changes from Mamin Admin (new announcement, etc.) every 2 minutes
   setInterval(function(){ if (window.MaminSettings) MaminSettings.refresh(); }, 120000);
+
+  // Reload shortly after midnight so date-based slides (like the Christmas countdown) update
+  (function(){ var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 30); setTimeout(function(){ location.reload(); }, next - n); })();
 
   show(0); frame();
 </script>
