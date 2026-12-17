@@ -94,9 +94,7 @@
   .hint{ position:fixed; bottom:2.4vh; left:2vw; font-size:13px; color:var(--light); z-index:6; transition:opacity .4s; }
   body.idle .hint{ opacity:0; }
   body.fs .controls{ display:none; }
-  body.fs .hint{ left:50%; right:auto; transform:translateX(-50%); bottom:5.5vh; font-size:15px; color:var(--mid);
-    background:rgba(255,255,255,.85); border:1px solid var(--border); padding:8px 16px; border-radius:20px; }
-  body.fs.on-dark .hint{ color:var(--dark); }
+  body.fs .hint{ display:none; }
   @media (max-aspect-ratio:1/1){ .rules{ grid-template-columns:1fr; } .join{ flex-direction:column; text-align:center; } }
 </style>
 </head>
@@ -257,9 +255,6 @@
   function fsChanged(){
     var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
     document.body.classList.toggle('fs', on);
-    document.getElementById('hint').innerHTML = on
-      ? 'Esc to exit full screen &middot; &larr; &rarr; change slide'
-      : '&larr; &rarr; change slide &middot; Space pause &middot; F full screen';
     wake();
   }
   document.addEventListener('fullscreenchange', fsChanged);
