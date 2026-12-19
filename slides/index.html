@@ -36,7 +36,7 @@
 
   /* welcome */
   .welcome-logo{ width:30vh; height:30vh; border-radius:50%; mix-blend-mode:multiply; margin-bottom:3vh; }
-  .big-time{ font-family:'Playfair Display',serif; font-size:6vh; color:var(--accent); margin-top:3vh; font-variant-numeric:tabular-nums; }
+  .big-time{ font-family:'Playfair Display',serif; font-size:6vh; color:var(--accent); margin-top:3vh; font-variant-numeric:lining-nums tabular-nums; font-feature-settings:'lnum' 1, 'tnum' 1; }
 
   /* rules */
   .rules{ list-style:none; counter-reset:r; text-align:left; display:grid; grid-template-columns:1fr 1fr; gap:2.6vh 4vw; max-width:80vw; }
@@ -70,8 +70,8 @@
   #s-xmas{ background:radial-gradient(ellipse at top,#1f5c3a 0%,#0f3a24 60%,#0a2a1a 100%); color:white; overflow:hidden; }
   #s-xmas .eyebrow{ color:#f2c75c; }
   .xm-big{ font-family:'Playfair Display',serif; font-weight:700; font-size:30vh; line-height:.9; color:#fff;
-    text-shadow:0 .6vh 3vh rgba(0,0,0,.35); font-variant-numeric:tabular-nums; }
-  .xm-label{ font-family:'Playfair Display',serif; font-size:5.5vh; margin-top:1.5vh; }
+    text-shadow:0 .6vh 3vh rgba(0,0,0,.35); font-variant-numeric:lining-nums tabular-nums; font-feature-settings:'lnum' 1, 'tnum' 1; margin:1vh 0 2vh; }
+  .xm-label{ font-family:'Playfair Display',serif; font-size:5.5vh; margin-top:0; }
   .xm-label b{ color:#f2c75c; }
   .xm-exact{ margin-top:4.5vh; font-size:1.8vh; letter-spacing:.3vh; text-transform:uppercase; opacity:.6; }
   .xm-tiles{ display:flex; gap:2vw; margin-top:1.6vh; }
