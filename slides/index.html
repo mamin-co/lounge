@@ -108,7 +108,9 @@
   body.idle .controls{ opacity:0; pointer-events:none; }
   .controls button{ background:white; border:1px solid var(--border); color:var(--dark); font-family:inherit; font-weight:700; font-size:14px;
     padding:10px 14px; border-radius:10px; cursor:pointer; }
-  .controls button:hover{ border-color:var(--accent); color:var(--accent); }
+  .controls button:hover, .controls .back:hover{ border-color:var(--accent); color:var(--accent); }
+  .controls .back{ background:white; border:1px solid var(--border); color:var(--dark); font-family:inherit; font-weight:700; font-size:14px;
+    padding:10px 14px; border-radius:10px; text-decoration:none; margin-right:10px; }
   .hint{ position:fixed; bottom:2.4vh; left:2vw; font-size:13px; color:var(--light); z-index:6; transition:opacity .4s; }
   body.idle .hint{ opacity:0; }
   body.fs .controls{ display:none; }
@@ -210,6 +212,7 @@
 <div class="dots" id="dots"></div>
 <div class="hint" id="hint">&larr; &rarr; change slide &middot; Space pause &middot; F full screen</div>
 <div class="controls">
+  <a class="back" href="../">&larr; M&amp;M Lounge</a>
   <button type="button" id="bPrev">&larr;</button>
   <button type="button" id="bPause">Pause</button>
   <button type="button" id="bNext">&rarr;</button>
