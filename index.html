@@ -271,7 +271,8 @@ footer strong{color:var(--accent)}
   <div id="comment-section-logged-in" class="comment-form" style="display:none">
     <p>Leave a note for the record:</p>
     <textarea id="comment-text" rows="3" placeholder="Your message..."></textarea><br>
-    <button class="btn" onclick="postComment()">Submit</button>
+    <button class="btn" id="gb-submit" onclick="postComment()">Submit</button>
+    <span id="gb-msg" style="margin-left:.6rem;font-size:.85rem;color:var(--mid)"></span>
   </div>
   <div id="comment-section-locked" class="login-required">
     You need to <a href="login.html">sign in</a> to leave an entry.
@@ -351,23 +352,50 @@ const li = !!currentUser;
 document.getElementById('comment-section-logged-in').style.display = li ? 'block' : 'none';
 document.getElementById('comment-section-locked').style.display = li ? 'none' : 'block';
 
+// Guestbook entries are saved by the Mamin Worker, so everyone sees them
+const GB_API = MAMIN_API + '/guestbook';
+const gbFounders = document.getElementById('guestbook-entries').innerHTML;
+
+function gbWhen(t) {
+  const d = new Date(t);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' \u00b7 ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+function showEntries(list) {
+  document.getElementById('guestbook-entries').innerHTML = gbFounders;
+  (list || []).forEach(e => renderComment({ name: e.name, role: e.role, text: e.text, time: gbWhen(e.time) }, true));
+}
+function loadGuestbook() {
+  fetch(GB_API, { cache: 'no-store' }).then(r => r.json()).then(res => { if (res.ok) showEntries(res.entries); }).catch(() => {});
+}
+loadGuestbook();
+
 function postComment() {
   if (!currentUser) return;
-  const txt = document.getElementById('comment-text').value.trim();
-  if (!txt) return;
-  const entry = { name: currentUser, role: currentRole, text: txt, time: new Date().toLocaleDateString() };
-  renderComment(entry);
-  document.getElementById('comment-text').value = '';
+  const box = document.getElementById('comment-text'), msg = document.getElementById('gb-msg'), btn = document.getElementById('gb-submit');
+  const txt = box.value.trim();
+  if (!txt) { msg.textContent = 'Write a message first.'; return; }
+  btn.disabled = true; msg.textContent = 'Signing\u2026';
+  fetch(GB_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: currentUser, text: txt }) })
+    .then(r => r.json())
+    .then(res => {
+      btn.disabled = false;
+      if (!res.ok) { msg.textContent = res.error || 'Couldn\u2019t save your note.'; return; }
+      box.value = ''; msg.textContent = 'Signed! \u2713';
+      showEntries(res.entries);
+      const all = document.querySelectorAll('#guestbook-entries .guestbook-entry');
+      if (all.length) all[all.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTimeout(() => { msg.textContent = ''; }, 3000);
+    })
+    .catch(() => { btn.disabled = false; msg.textContent = 'Couldn\u2019t reach the guestbook. Check your internet.'; });
 }
-function renderComment(entry) {
+function renderComment(entry, quiet) {
   const container = document.getElementById('guestbook-entries');
   const div = document.createElement('div');
   div.className = 'guestbook-entry';
   const badgeClass = entry.role === 'owner' ? 'gb-badge gb-owner' : 'gb-badge';
   const badgeLabel = entry.role === 'owner' ? 'Owner' : 'Member';
-  div.innerHTML = '<div><span class="gb-name">' + esc(entry.name) + '</span><span class="' + badgeClass + '">' + badgeLabel + '</span></div><div class="gb-text">' + esc(entry.text) + '</div><div class="gb-time">' + esc(entry.time) + '</div>';
+  div.innerHTML = '<div><span class="gb-name">' + esc(entry.name) + '</span><span class="' + badgeClass + '">' + badgeLabel + '</span></div><div class="gb-text" style="white-space:pre-line">' + esc(entry.text) + '</div><div class="gb-time">' + esc(entry.time) + '</div>';
   container.appendChild(div);
-  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 </script>
