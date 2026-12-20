@@ -350,8 +350,7 @@ function doLogin() {
     return;
   }
 
-  const account = MaminAuth.login(nameInput, passInput);
-
+  MaminAuth.login(nameInput, passInput).then(account => {
   if (account) {
     currentUser = account.name;
     currentRole = account.role;
@@ -359,10 +358,11 @@ function doLogin() {
     if (account.role === 'owner') launchConfetti();
     setTimeout(() => { window.location.href = 'index.html'; }, 1400);
   } else {
-    errorEl.textContent = MaminAuth.lastError === 'paused' ? 'Sign-ins are paused right now. Try again later!' : 'Incorrect name or password. Please try again.';
+    errorEl.textContent = MaminAuth.lastError === 'wrong' ? 'Incorrect name or password. Please try again.' : MaminAuth.errorText();
     errorEl.classList.add('show');
     document.getElementById('login-password').value = '';
   }
+  });
 }
 
 </script>

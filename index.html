@@ -375,7 +375,7 @@ function postComment() {
   const txt = box.value.trim();
   if (!txt) { msg.textContent = 'Write a message first.'; return; }
   btn.disabled = true; msg.textContent = 'Signing\u2026';
-  fetch(GB_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: currentUser, text: txt }) })
+  fetch(GB_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: currentUser, token: MaminAuth.token(), text: txt }) })
     .then(r => r.json())
     .then(res => {
       btn.disabled = false;
