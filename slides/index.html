@@ -89,7 +89,7 @@
   .board table{ width:100%; border-collapse:collapse; font-size:3.3vh; }
   .board th{ color:#8fa3bf; font-size:2vh; letter-spacing:.3vh; font-weight:700; padding-bottom:1.6vh; text-align:left; }
   .board td{ padding:1.3vh 0; border-top:1px solid #23314a; font-weight:700; }
-  .board .st-on{ color:#4ade80; } .board .st-gone{ color:#8fa3bf; } .board .st-board{ color:#fbbf24; animation:blink 1.2s steps(2) infinite; }
+  .board .st-on{ color:#4ade80; } .board .st-gone{ color:#8fa3bf; } .board .st-delay{ color:#fb923c; } .board .st-cancel{ color:#f87171; } .board .was{ color:#8fa3bf; margin-right:1vw; } .board .st-board{ color:#fbbf24; animation:blink 1.2s steps(2) infinite; }
   @keyframes blink{ 50%{ opacity:.35; } }
   .HM{ color:#5cc8ff; } .TX{ color:#4fd1c5; }
 
@@ -274,22 +274,15 @@
 
   // Flight board from M&M Air's flight list, with live statuses
   function boardRows(){
-    if (!window.FLIGHTS) { var f = document.getElementById('s-flights'); if (f) f.remove(); return; }
-    var now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
-    var last = Math.max.apply(null, FLIGHTS.map(function(f){ var p = f.depart.split(':'); return (+p[0]) * 60 + (+p[1]); }));
-    var tomorrow = mins > last;   // after the last flight, show tomorrow's schedule
-    var rows = FLIGHTS.slice().sort(function(a,b){ return a.depart < b.depart ? -1 : 1; }).map(function(f){
-      var p = f.depart.split(':'), dep = (+p[0]) * 60 + (+p[1]), status, cls;
-      if (st.passesPaused || st.airClosed){ status = 'CANCELLED'; cls = 'st-gone'; }
-      else if (tomorrow){ status = 'TOMORROW'; cls = 'st-on'; }
-      else if (mins > dep){ status = 'DEPARTED'; cls = 'st-gone'; }
-      else if (mins >= dep - 30){ status = 'BOARDING'; cls = 'st-board'; }
-      else { status = 'ON TIME'; cls = 'st-on'; }
-      return '<tr><td class="' + f.airline + '">' + f.no + '</td><td>' + f.to.toUpperCase() + '</td><td>' + MMAir.time12(f.depart)
-        + '</td><td>' + f.gate + '</td><td class="' + cls + '">' + status + '</td></tr>';
-    });
-    document.getElementById('boardRows').innerHTML = rows.join('');
+    if (!window.FLIGHTS || !MMAir.board) { var f = document.getElementById('s-flights'); if (f) f.remove(); return; }
+    var map = { on: 'st-on', board: 'st-board', final: 'st-board', delay: 'st-delay', gone: 'st-gone', cancel: 'st-cancel' };
+    document.getElementById('boardRows').innerHTML = MMAir.board().map(function(r){
+      var f = r.f;
+      return '<tr><td class="' + f.airline + '">' + MMAir.esc(f.no) + '</td><td>' + MMAir.esc(f.to).toUpperCase() + '</td><td>'
+        + (r.was ? '<s class="was">' + r.was + '</s>' : '') + r.time + '</td><td>' + MMAir.esc(f.gate) + '</td><td class="' + map[r.cls] + '">' + r.text.toUpperCase() + '</td></tr>';
+    }).join('');
   }
+  setInterval(boardRows, 30000);
   boardRows();
 
   // QR code to the Lounge
