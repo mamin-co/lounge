@@ -102,6 +102,29 @@ header{display:flex;align-items:center;justify-content:space-between;
 .fav-card h4{font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:.7rem}
 .fav-card ul{padding-left:1.1rem;font-size:.88rem;color:var(--mid);line-height:2}
 
+.ml{margin-top:1rem;border-radius:16px;padding:1.6rem 1.8rem;background:var(--card);border:1px dashed var(--accent);text-align:center}
+.ml h3{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--dark);margin-top:.3rem}
+.ml p{font-size:.92rem;color:var(--mid);margin-top:.5rem}
+.ml p a{color:var(--accent);font-weight:600}
+.ml-lock{font-size:1.8rem}
+.ml-in{text-align:left;border:none;color:#fff;background:linear-gradient(140deg,#2a1d4d,#5b3fa3 60%,#7c5cbf);box-shadow:0 14px 34px rgba(60,35,120,.28)}
+.ml-in h3{color:#fff;font-size:1.5rem}
+.ml-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.ml-kicker{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d9ccff}
+.ml-pills{display:flex;gap:.4rem}
+.ml-pill{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .75rem;border-radius:20px;background:rgba(255,255,255,.18)}
+.ml-tier.Silver{background:linear-gradient(135deg,#eef1f5,#aab3bf);color:#1a1a2e}.ml-tier.Gold{background:linear-gradient(135deg,#ffe58a,#d4a017);color:#3a2a00}
+.ml-tier.Platinum{background:linear-gradient(135deg,#f3f5f8,#8b96a8);color:#1a1a2e}.ml-tier.Blue{background:#7fc8f8;color:#0d2d58}
+.ml-miles{margin-top:.6rem;font-size:.9rem;color:#e9e2ff}
+.ml-perks-h{margin-top:1.2rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d9ccff}
+.ml-perks{list-style:none;margin-top:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.45rem .9rem}
+@media(max-width:560px){.ml-perks{grid-template-columns:1fr}}
+.ml-perks li{font-size:.92rem}
+.ml-perks li.locked{opacity:.45}
+.ml-btns{margin-top:1.3rem;display:flex;gap:.6rem;flex-wrap:wrap}
+.ml-btn{display:inline-block;padding:.6rem 1.1rem;border-radius:10px;background:#fff;color:#3b2a75;font-weight:700;font-size:.88rem;text-decoration:none}
+.ml-btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.ml-btn:hover{opacity:.9}
 .menu-note{background:var(--cream);border:1px solid var(--border);border-radius:10px;
   padding:.9rem 1.1rem;font-size:.85rem;color:var(--light);margin-top:1.2rem;text-align:center}
 .members-badge{display:inline-block;font-size:.68rem;background:var(--pink-soft);color:var(--accent);
@@ -250,6 +273,30 @@ footer strong{color:var(--accent)}
     </ol>
   </div>
 
+  <!-- Members Lounge: only for signed-in members -->
+  <div class="ml" id="ml-locked">
+    <div class="ml-lock">&#128274;</div>
+    <h3>The Members Lounge</h3>
+    <p>A special room just for M&amp;M Lounge members. <a href="login.html">Sign in</a> to come in.</p>
+  </div>
+  <div class="ml ml-in" id="ml-open" style="display:none">
+    <div class="ml-top">
+      <div>
+        <div class="ml-kicker">&#128715;&#65039; The Members Lounge</div>
+        <h3 id="ml-hi">Welcome in!</h3>
+      </div>
+      <div class="ml-pills"><span class="ml-pill" id="ml-role">Member</span><span class="ml-pill ml-tier" id="ml-tier">&hellip;</span></div>
+    </div>
+    <div class="ml-miles" id="ml-miles"></div>
+    <div class="ml-perks-h">Your perks</div>
+    <ul class="ml-perks" id="ml-perks"></ul>
+    <div class="ml-btns">
+      <a class="ml-btn" href="/card/">&#127915; My member card</a>
+      <a class="ml-btn ghost" href="/app/">&#128242; Mamin app</a>
+      <a class="ml-btn ghost" href="#guestbook-entries">&#128214; Sign the guestbook</a>
+    </div>
+  </div>
+
   <hr class="divider">
 
   <h2 class="section-title" style="font-size:1.4rem">Guestbook</h2>
@@ -309,6 +356,37 @@ function updateUI() {
   }
 }
 
+// Members Lounge
+const ML_PERKS = [
+  ['Blue', '\uD83D\uDECB\uFE0F Comfy couch seating'],
+  ['Blue', '\uD83C\uDFAB Your own member card'],
+  ['Blue', '\uD83D\uDCD6 Sign the guestbook'],
+  ['Silver', '\uD83C\uDF7F Free snack of your choice'],
+  ['Gold', '\uD83D\uDC51 Best seat on the couch'],
+  ['Platinum', '\uD83D\uDCFA Remote control privileges'],
+];
+const ML_RANK = { Blue: 0, Silver: 1, Gold: 2, Platinum: 3 };
+function showMembersLounge() {
+  const u = MaminAuth.user();
+  document.getElementById('ml-locked').style.display = u ? 'none' : '';
+  document.getElementById('ml-open').style.display = u ? '' : 'none';
+  if (!u) return;
+  document.getElementById('ml-hi').textContent = 'Welcome in, ' + MaminAuth.firstName(u) + '!';
+  document.getElementById('ml-role').textContent = u.role === 'owner' ? 'Owner' : 'Member';
+  const fill = (tier, miles, next) => {
+    const t = document.getElementById('ml-tier'); t.textContent = tier; t.className = 'ml-pill ml-tier ' + tier;
+    document.getElementById('ml-miles').textContent = miles == null ? '' : '\u2708\uFE0F ' + miles.toLocaleString() + ' frequent flyer miles'
+      + (next ? ' \u00B7 ' + (next.at - miles).toLocaleString() + ' more to ' + next.name : ' \u00B7 Top level!');
+    document.getElementById('ml-perks').innerHTML = ML_PERKS.map(p => {
+      const have = ML_RANK[tier] >= ML_RANK[p[0]];
+      return '<li class="' + (have ? '' : 'locked') + '">' + (have ? '' : '\uD83D\uDD12 ') + esc(p[1]) + (have ? '' : ' <small>(' + p[0] + ')</small>') + '</li>';
+    }).join('');
+  };
+  fill('Blue', null, null);
+  fetch(MAMIN_API + '/card', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: u.name, token: MaminAuth.token() }) })
+    .then(r => r.json()).then(res => { if (res.ok) fill(res.tier, res.miles, res.next); }).catch(() => {});
+}
+
 function logout() {
   currentUser = null;
   currentRole = null;
@@ -339,6 +417,7 @@ function launchConfetti() {
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 updateUI();
+showMembersLounge();
 (function(){ var l=document.getElementById('nav-login'); if(l && currentUser) l.textContent='\u{1F464} ' + MaminAuth.firstName(); })();
 (function(){ var sl=document.getElementById('nav-slides'); if(sl && currentUser && currentRole==='owner') sl.style.display=''; })();
 </script>
