@@ -117,7 +117,20 @@ header{display:flex;align-items:center;justify-content:space-between;
 .ml-tier.Platinum{background:linear-gradient(135deg,#f3f5f8,#8b96a8);color:#1a1a2e}.ml-tier.Blue{background:#7fc8f8;color:#0d2d58}
 .ml-miles{margin-top:.5rem;font-size:.9rem;color:#e9e2ff}
 .ml-body{display:flex;gap:1.1rem;align-items:center;margin-top:1rem}
-.ml-qr{flex:0 0 auto;width:132px;height:132px;background:#fff;border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:center;color:#5b3fa3;font-size:.75rem;text-align:center}
+.ml-card{--w:300px;flex:0 0 auto;position:relative;display:block;width:var(--w);height:calc(var(--w) * 0.6308);border-radius:calc(var(--w) * 0.0374);overflow:hidden;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,#123E78,#1E5AA8 55%,#FF5FA2);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.ml-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% -20%,rgba(255,255,255,.35),transparent 55%);pointer-events:none}
+.mc-top{position:absolute;left:6%;top:8%;display:flex;align-items:center;gap:6px}
+.mc-top img{width:22px;height:22px;border-radius:5px;background:#fff}
+.mc-brand{font-weight:800;letter-spacing:.22em;font-size:11px;line-height:1.1}
+.mc-brand small{display:block;font-size:7px;letter-spacing:.18em;opacity:.85}
+.mc-name{position:absolute;left:6%;bottom:22%;max-width:58%;font-weight:800;font-size:17px;line-height:1.1}
+.mc-tier{position:absolute;left:6%;bottom:8%;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.22)}
+.mc-tier.Blue{background:#7fc8f8;color:#0d2d58}.mc-tier.Silver{background:linear-gradient(135deg,#eef1f5,#aab3bf);color:#1a1a2e}
+.mc-tier.Gold{background:linear-gradient(135deg,#ffe58a,#d4a017);color:#3a2a00}.mc-tier.Platinum{background:linear-gradient(135deg,#f3f5f8,#8b96a8);color:#1a1a2e}
+.ml-qr{position:absolute;right:5.5%;top:50%;transform:translateY(-50%);width:33%;height:52.3%;background:#fff;border-radius:8%;padding:2.5%;display:flex;align-items:center;justify-content:center;color:#5b3fa3;font-size:9px;text-align:center}
+@media(max-width:560px){.ml-body{flex-direction:column;align-items:flex-start}}
+@media(max-width:400px){.ml-card{--w:calc(100vw - 72px)}}
 .ml-qr svg{width:100%;height:100%;display:block}
 .ml-qr:empty::before{content:"Loading\2026"}
 .ml-qrtxt{font-size:.9rem;color:#f1ecff;line-height:1.5}
@@ -295,7 +308,12 @@ footer strong{color:var(--accent)}
       <div class="ml-pills"><span class="ml-pill" id="ml-role">Member</span><span class="ml-pill ml-tier" id="ml-tier">&hellip;</span></div>
     </div>
     <div class="ml-body">
-      <div class="ml-qr" id="ml-qr" title="Your member card: scan it at the Lounge door"></div>
+      <a class="ml-card" href="/card/" title="Your member card: scan it at the Lounge door">
+        <span class="mc-top"><img src="/icon-192.png" alt=""><span class="mc-brand">MAMIN<small>MEMBER CARD</small></span></span>
+        <span class="mc-name" id="mc-name"></span>
+        <span class="mc-tier" id="mc-tier"></span>
+        <span class="ml-qr" id="ml-qr"></span>
+      </a>
       <div class="ml-qrtxt"><b>Your member card</b><br>Scan this at the Lounge door to check in.<div class="ml-miles" id="ml-miles"></div></div>
     </div>
     <div class="ml-perks-h">Your perks</div>
@@ -398,6 +416,8 @@ function showMembersLounge() {
       const box = document.getElementById('ml-qr');
       if (!res.ok) { box.textContent = 'Sign in again to see your card'; return; }
       fill(res.tier, res.miles, res.next);
+      document.getElementById('mc-name').textContent = res.name;
+      const mt = document.getElementById('mc-tier'); mt.textContent = res.tier; mt.className = 'mc-tier ' + res.tier;
       try {
         const qr = qrcode(0, 'M'); qr.addData('https://mamin.is-cool.dev/card/check.html?m=' + res.card); qr.make();
         box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
